@@ -1,5 +1,6 @@
 package com.SG.Deal_Scrapper.Service;
 
+import com.SG.Deal_Scrapper.dto.ContactReqDto;
 import com.SG.Deal_Scrapper.dto.EmailServiceDto;
 import okhttp3.*;
 import org.springframework.beans.factory.annotation.Value;
@@ -60,6 +61,47 @@ public class EmailService {
             } else {
                 System.out.println("Email accepted by Resend (" + response.code() + ") for: " + emailServiceDto.getEmail() + " response=" + responseBody);
             }
+        }
+
+        catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public boolean sendContactEmail(ContactReqDto contactReqDto){
+        try{
+            String safeEmail = "subashsg7777@gmail.com";
+            String safeName = escapeJson(contactReqDto.getName());
+            String html = "<h2>%s is now Trying To Contact You!</h2><p>He/She Says : <br> %s <br/> His/Her Email Id: %s</p>"
+                    .formatted(safeName, contactReqDto.getMessage(),contactReqDto.email);
+            String safeHtml = escapeJson(html);
+
+            String jsonBody = "{"
+                    + "\"from\":\"" + escapeJson(fromAddress) + "\","
+                    + "\"to\":[\"" + safeEmail + "\"],"
+                    + "\"subject\":\"New Ticket Raised\","
+                    + "\"html\":\"" + safeHtml + "\""
+                    + "}";
+
+            RequestBody requestBody = RequestBody.create(
+                    jsonBody,
+                    MediaType.parse("application/json")
+            );
+
+            Request request  = new Request.Builder().url("https://api.resend.com/emails").post(requestBody)
+                    .addHeader("Authorization","Bearer "+apiKey)
+                    .addHeader("Content-Type","application/json")
+                    .build();
+
+            Response response = client.newCall(request).execute();
+            String responseBody = response.body() != null ? response.body().string() : "";
+
+            if (!response.isSuccessful()) {
+                System.out.println("Email failed (" + response.code() + "): " + responseBody);
+            } else {
+                return true;
+            }
+            return false;
         }
 
         catch (Exception e) {

@@ -312,6 +312,7 @@ export default async function GamePage({ params, searchParams }) {
                   scrapedAt={item.scrapedAt}
                   isCheapest={item.store?.toLowerCase() === cheapestKey}
                   currency={prices?.currency}
+                  game_link={item}
                 />
               ))
             : STORES.map((store) => (
