@@ -1,6 +1,45 @@
 'use client'
 
+import { useState } from 'react'
+
 export default function ContactPage() {
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [status, setStatus] = useState(null)
+
+  async function handleSubmit(event) {
+    event.preventDefault()
+    const form = event.currentTarget
+    const formData = new FormData(form)
+    const payload = {
+      name: String(formData.get('name') || '').trim(),
+      email: String(formData.get('email') || '').trim(),
+      message: String(formData.get('message') || '').trim(),
+    }
+
+    setIsSubmitting(true)
+    setStatus(null)
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+      const result = await response.json().catch(() => ({}))
+
+      if (!response.ok) {
+        throw new Error(result.message || 'Unable to send your message. Please try again.')
+      }
+
+      setStatus({ type: 'success', message: result.message || 'Your message has been sent.' })
+      form.reset()
+    } catch (error) {
+      setStatus({ type: 'error', message: error.message || 'Unable to send your message. Please try again.' })
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
   return (
     <div className="pt-32 pb-24 px-6 md:px-12">
       {/* Hero Section */}
@@ -21,40 +60,57 @@ export default function ContactPage() {
         {/* Contact Form: Glassmorphism */}
         <div className="lg:col-span-7">
           <div className="glass-card rounded-xl p-8 md:p-12 border border-outline-variant/15">
-            <form className="space-y-8" onSubmit={(e) => e.preventDefault()}>
+            <form className="space-y-8" onSubmit={handleSubmit}>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-2">
-                  <label className="text-xs font-label uppercase tracking-widest text-on-surface-variant ml-1">Identity</label>
-                  <input 
+                  <label htmlFor="contact-name" className="text-xs font-label uppercase tracking-widest text-on-surface-variant ml-1">Identity</label>
+                  <input
+                    id="contact-name"
+                    name="name"
                     type="text" 
                     placeholder="Your Name" 
+                    autoComplete="name"
+                    required
                     className="w-full bg-surface-container-lowest border border-outline-variant/10 rounded-lg px-4 py-3 text-on-surface placeholder:text-outline/40 focus:ring-2 focus:ring-primary/30 focus:border-primary/40 outline-none transition-all duration-300"
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-xs font-label uppercase tracking-widest text-on-surface-variant ml-1">Gateway</label>
-                  <input 
+                  <label htmlFor="contact-email" className="text-xs font-label uppercase tracking-widest text-on-surface-variant ml-1">Gateway</label>
+                  <input
+                    id="contact-email"
+                    name="email"
                     type="email" 
                     placeholder="email@example.com" 
+                    autoComplete="email"
+                    required
                     className="w-full bg-surface-container-lowest border border-outline-variant/10 rounded-lg px-4 py-3 text-on-surface placeholder:text-outline/40 focus:ring-2 focus:ring-primary/30 focus:border-primary/40 outline-none transition-all duration-300"
                   />
                 </div>
               </div>
               <div className="space-y-2">
-                <label className="text-xs font-label uppercase tracking-widest text-on-surface-variant ml-1">Transmission</label>
-                <textarea 
+                <label htmlFor="contact-message" className="text-xs font-label uppercase tracking-widest text-on-surface-variant ml-1">Transmission</label>
+                <textarea
+                  id="contact-message"
+                  name="message"
                   rows={6} 
                   placeholder="How can we assist your hunt?" 
+                  required
                   className="w-full bg-surface-container-lowest border border-outline-variant/10 rounded-lg px-4 py-3 text-on-surface placeholder:text-outline/40 focus:ring-2 focus:ring-primary/30 focus:border-primary/40 outline-none transition-all duration-300 resize-none"
                 ></textarea>
               </div>
               <button 
                 type="submit" 
+                disabled={isSubmitting}
                 className="w-full py-4 rounded-xl bg-gradient-to-r from-primary to-secondary-container text-on-primary-container font-bold tracking-wide flex items-center justify-center gap-2 hover:brightness-110 active:scale-[0.98] transition-all shadow-xl shadow-primary/20"
               >
-                Initialize Send
+                {isSubmitting ? 'Sending...' : 'Initialize Send'}
                 <span className="material-symbols-outlined text-xl">send</span>
               </button>
+              {status ? (
+                <p role="status" aria-live="polite" className={status.type === 'success' ? 'text-sm text-green-400' : 'text-sm text-red-400'}>
+                  {status.message}
+                </p>
+              ) : null}
             </form>
           </div>
         </div>

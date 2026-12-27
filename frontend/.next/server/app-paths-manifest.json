@@ -1,4 +1,4 @@
 {
-  "/page": "app/page.js",
-  "/game/[id]/[slug]/page": "app/game/[id]/[slug]/page.js"
+  "/api/contact/route": "app/api/contact/route.js",
+  "/contact/page": "app/contact/page.js"
 }

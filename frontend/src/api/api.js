@@ -45,6 +45,17 @@ export function getGamePrices(gameId) {
   return request(`/games/${gameId}/prices`);
 }
 
+export function getGame(gameId) {
+  return request(`/games/get-game?id=${encodeURIComponent(gameId)}`);
+}
+
 export function getGameHistory(gameId, days = 90) {
   return request(`/games/${gameId}/history?days=${days}`);
+}
+
+export function subscribeEmail(email) {
+  return postRequest('/subscribers', { email });
+}
+export function subscribeToGame(email, gameId, gameName) {
+  return postRequest('/game-subscriptions', { email, gameId, gameName })
 }
