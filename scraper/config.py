@@ -1,6 +1,6 @@
 import os
 
-BASE_URL = os.getenv("API_BASE_URL")
+BASE_URL = "https://deal-scrapper-backend.onrender.com"
 MONGO_URI = os.environ.get("SPRING_MONGODB_URI")
 
 
