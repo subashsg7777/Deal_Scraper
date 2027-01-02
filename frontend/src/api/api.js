@@ -10,7 +10,7 @@ const rawBaseUrl = (
 
 // In production default to Render backend; allow override via env vars.
 const defaultOrigin = (viteEnv.PROD || nodeEnv.NODE_ENV === 'production')
-  ? 'https://deal-scraper-1q5s.onrender.com'
+  ? 'https://deal-scrapper-backend.onrender.com'
   : 'http://localhost:8080';
 
 const normalizedOrigin = (rawBaseUrl || defaultOrigin).replace(/\/$/, '');

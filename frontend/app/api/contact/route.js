@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 
 const rawApiUrl = (process.env.API_URL || '').trim()
 const defaultOrigin = process.env.NODE_ENV === 'production'
-  ? 'https://deal-scraper-1q5s.onrender.com'
+  ? 'https://deal-scrapper-backend.onrender.com'
   : 'http://localhost:8080'
 
 const normalized = (rawApiUrl || defaultOrigin).replace(/\/$/, '')
